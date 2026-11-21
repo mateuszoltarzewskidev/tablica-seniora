@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tablica Seniora – działające demo</title>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(../fonts/IBMPlexSans-Regular.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:500;font-display:swap;src:url(../fonts/IBMPlexSans-Medium.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(../fonts/IBMPlexSans-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:700;font-display:swap;src:url(../fonts/IBMPlexSans-Bold.woff2) format('woff2')}
+:root{--navy:#13294B;--ink:#0F1B2D;--mut:#5A6478;--line:#E1E6EE;--bg:#F4F6F9;--red:#B42318;--org:#B84F0A;--grn:#1E7B45;--blue:#1F5FBF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+a{color:var(--blue)}
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 16px;font-size:14px}
+.bar a{color:#BFD3F2;text-decoration:none;font-weight:600;padding:6px 0}
+.bar .t{font-weight:600}.bar .m{color:#9DB8E8;font-size:12px}
+.embed .bar{display:none}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.phone{max-width:430px;margin:0 auto;padding:14px 14px 30px}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:20px 4px 8px;font-weight:600}
+.sub{color:var(--mut);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;min-height:56px}
+.row:last-child{border-bottom:0}
+.lv{flex:none;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.btn{min-height:52px;border-radius:10px;border:0;background:var(--navy);color:#fff;font-weight:600;font-size:16px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid #C9D2E0}
+.btn.ok{background:var(--grn)}.btn.warn{background:#FFF6E8;color:#7A3E04;border:1.5px solid var(--org)}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{font-size:12px;font-weight:600;border-radius:5px;padding:3px 8px;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);line-height:1.45}
+.alert{background:#FEF3F2;border:1px solid #F5C2BD;color:#7A1D14;border-radius:10px;padding:10px 12px;font-size:14px}
+.info{background:#E9F0FA;border:1px solid #C9D6EA;color:var(--navy);border-radius:10px;padding:10px 12px;font-size:14px}
+.good{background:#E9F6EE;border:1px solid #B9DEC6;color:#14532D;border-radius:10px;padding:10px 12px;font-size:14px}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.jh{min-height:64px;border-radius:10px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.jh small{font-size:11px;font-weight:500;color:var(--mut);line-height:1.1;text-align:center;padding:0 3px}
+.jh.on{border-color:var(--navy);box-shadow:0 0 0 3px #C9D6EA}
+/* tablica */
+.board{background:#0B1424;min-height:100vh;color:#fff;padding:18px}
+.bhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{background:#16243D;border-radius:10px;padding:10px 14px;min-width:120px}.kpi b{font-size:26px;display:block}.kpi span{font-size:12px;color:#9DB8E8}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{background:#16243D;border-radius:12px;padding:14px;border:3px solid transparent;position:relative}
+.tile.hot{border-color:#E5484D}.tile .h{font-size:44px;font-weight:700;line-height:1}.tile .h small{font-size:15px;color:#9DB8E8;font-weight:500;margin-left:4px}
+.tile .req{position:absolute;top:10px;right:10px;background:#FDB022;color:#3B2300;font-size:12px;font-weight:700;border-radius:5px;padding:3px 7px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.45}}
+/* tablet */
+.tab{min-height:100vh;background:#F4F6F9;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:760px){.tab{grid-template-columns:1fr;padding:16px}}
+.big{font-size:clamp(56px,9vw,96px);font-weight:700;line-height:1}
+.need{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.need button{min-height:110px;border-radius:14px;background:#fff;border:2px solid #DCE3EE;font-size:22px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tbtn{min-height:84px;border-radius:14px;font-size:26px;font-weight:700;border:0;width:100%}
+.glass{width:26px;height:34px;border-radius:3px 3px 8px 8px;border:3px solid #C9D2E0;background:#fff;display:inline-block}
+.glass.f{border-color:var(--blue);background:#CFE0F7}
+.modal{position:fixed;inset:0;background:rgba(11,20,36,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mbox{background:#fff;border-radius:18px;padding:26px;max-width:620px;width:100%}
+/* wszystko */
+.all{display:grid;grid-template-columns:420px 1fr;grid-template-rows:auto auto;gap:12px;padding:12px}
+.all iframe{width:100%;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(11,20,36,.12)}
+@media(max-width:1000px){.all{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.role{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.role b{display:block;font-size:18px;margin-bottom:4px}.role span{color:var(--mut);font-size:14px}
+input[type=text]{font:inherit;font-size:22px;padding:12px 14px;border-radius:10px;border:2px solid #C9D2E0;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var KEY='tablicaSeniora.demo.v1';
+var THRESH=12; // godziny – próg alertu ustalony przez oddział (przykład)
+var GROUP=function(j){return Math.min(4,Math.ceil(j/2));};
+var LV={1:['#B42318','#fff','■'],2:['#B84F0A','#fff','▲'],3:['#D9A400','#0F1B2D','◆'],4:['#1E7B45','#fff','●']};
+var JH=['','leży','w łóżku','siedzi na brzegu','na krzesło','stoi ≥1 min','≥10 kroków','≥7,5 m','≥75 m'];
+var ICO={"pic": "<path d=\"M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z\"/>", "toaleta": "<path d=\"M3 11l9-8 9 8M5 10v10h14V10\"/>", "boli": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "piel": "<path d=\"M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20h4\"/>"};
+var NEEDS={pic:'Pić',toaleta:'Toaleta',boli:'Boli mnie',piel:'Zawołaj pielęgniarkę'};
+var embed=/[?&]embed/.test(location.search);
+if(embed)document.documentElement.className='embed';
+
+function seed(){
+  var now=16*60+20; // sobota 16:20
+  function p(id,room,name,age,jh,adm,hAgo,extra){var o={id:id,room:room,name:name,age:age,jh:jh,adm:adm,best:jh,lastUp:now-hAgo*60,drinks:0,goal:8,order:null};for(var k in extra)o[k]=extra[k];return o;}
+  return {v:1,t0real:Date.now(),t0demo:now,speed:1,
+    patients:[p('p1','1 · 1','Henryk W.',78,2,2,22,{drinks:3}),p('p2','1 · 2','Maria L.',84,5,3,3,{drinks:5}),
+      p('p3','2 · 1','Irena P.',76,6,2,2,{drinks:4,best:7}),p('p4','2 · 2','Stefan R.',69,1,1,30,{order:'leżenie zlecone przez lekarza'}),
+      p('p5','3 · 1','Zofia M.',81,4,2,9,{drinks:2}),p('p6','3 · 2','Helena K.',88,3,2,5,{drinks:6}),p('p7','4 · 2','Józef W.',82,6,3,14,{drinks:4})],
+    requests:[{id:'r0',pid:'p6',type:'toaleta',at:now-4,status:'new',via:'tablet'}],
+    log:[{pid:'p3',at:now-150,kind:'up',text:'Przeszła z balkonikiem do końca korytarza'},{pid:'p3',at:now-360,kind:'up',text:'Obiad przy stole'}]};
+}
+var mem=null;
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.v===1)return o;}}catch(e){}return mem||seed();}
+function save(S){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=load(); save(S);
+function nowM(){return S.t0demo+(Date.now()-S.t0real)/1000*S.speed;}
+function fmt(m){m=Math.floor(m)%1440;if(m<0)m+=1440;var h=Math.floor(m/60),mm=m%60;return h+':'+(mm<10?'0':'')+mm;}
+function hrs(p){return Math.max(0,(nowM()-p.lastUp)/60);}
+function hTxt(p){var h=hrs(p);return h<1?Math.round(h*60)+' min':(h<10?h.toFixed(1).replace('.',','):Math.floor(h))+' h';}
+function hot(p){return !p.order&&hrs(p)>=THRESH;}
+function P(id){for(var i=0;i<S.patients.length;i++)if(S.patients[i].id===id)return S.patients[i];}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function lvl(j,s){var g=GROUP(j),c=LV[g];s=s||32;return '<span class="lv" style="width:'+s+'px;height:'+s+'px;background:'+c[0]+';color:'+c[1]+';font-size:'+Math.round(s*.4)+'px">'+c[2]+j+'</span>';}
+function hCol(p){if(p.order)return 'var(--mut)';var h=hrs(p);return h>=THRESH?'var(--red)':h>=8?'var(--org)':'var(--ink)';}
+function openReq(pid){return S.requests.filter(function(r){return r.status!=='done'&&(!pid||r.pid===pid);});}
+function addLog(pid,kind,text){S.log.unshift({pid:pid,at:nowM(),kind:kind,text:text});if(S.log.length>200)S.log.length=200;}
+function mut(fn){S=load();fn();save(S);render();}
+
+var view='', ui={pid:null,listen:false,heard:'',parsed:null,typing:false,flash:''};
+function route(){var h=(location.hash||'#start').slice(1);view=h.split('&')[0]||'start';render();}
+
+function bar(title){return '<div class="bar"><span><span class="t">'+title+'</span> <span class="m">· demo · dane przykładowe</span></span><span><a href="#start">Start</a> · <a href="../index.html">Makieta</a></span></div>';}
+
+/* ---------- START ---------- */
+function vStart(){
+  return bar('Tablica Seniora')+'<div class="wrap"><h1>Działające demo</h1><div class="sub">Godzina na oddziale: <b>'+fmt(nowM())+'</b> · czas w demo płynie 60× szybciej (1 s = 1 min)</div>'+
+  '<h2>Wybierz widok</h2><div class="roles">'+
+  '<a class="role" href="#wszystko"><b>Wszystko na jednym ekranie</b><span>Na komputerze: telefon pielęgniarki, tablica, tablet seniora i rodzina obok siebie – zmiany widać od razu.</span></a>'+
+  '<a class="role" href="#pielegniarka"><b>Telefon pielęgniarki</b><span>Moi pacjenci, ocena przy łóżku, prośby z tabletów.</span></a>'+
+  '<a class="role" href="#tablica"><b>Tablica w dyżurce</b><span>Godziny w łóżku przy każdym łóżku, bez nazwisk.</span></a>'+
+  '<a class="role" href="#tablet"><b>Tablet seniora</b><span>Pani Irena, sala 2 · 1: „Potrzebuję”, picie, polecenia głosowe.</span></a>'+
+  '<a class="role" href="#rodzina"><b>Rodzina</b><span>„Dziś u mamy” – układa się samo z wpisów.</span></a></div>'+
+  '<h2>Sterowanie demo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="plus1">Przesuń czas o +1 h</button><button class="btn sec" data-a="speed">Szybkość: '+(S.speed===1?'60×':S.speed===0?'zatrzymana':'600×')+'</button><button class="btn sec" data-a="reset">Zacznij od nowa</button></div>'+
+  '<p class="note" style="margin-top:18px">To demo pokazuje, jak aplikacja działa – na przykładowych danych, bez prawdziwych pacjentów. Nie ma serwera ani logowania: wszystko zapisuje się tylko w tej przeglądarce, a zmiany widać od razu w innych kartach tej samej przeglądarki. Nie wpisuj tu prawdziwych danych osobowych ani medycznych. Autorka pomysłu: Emilia Woźniewicz.</p></div>';
+}
+
+/* ---------- PIELĘGNIARKA ---------- */
+function vNurse(){
+  if(ui.pid)return vPatient(P(ui.pid));
+  var reqs=openReq(), list=S.patients.slice().sort(function(a,b){if(!!a.order!==!!b.order)return a.order?1:-1;return hrs(b)-hrs(a);});
+  var hotN=S.patients.filter(hot).length;
+  var h=bar('Telefon pielęgniarki')+'<div class="phone"><div class="sub">Pielęgniarka Anna · interna · '+fmt(nowM())+'</div><h1>Moi pacjenci</h1>';
+  if(hotN)h+='<div class="alert" style="margin-top:10px"><b>'+hotN+' '+(hotN===1?'osoba leży':'osoby leżą')+' ponad '+THRESH+' h.</b> Zacznij od góry listy.</div>';
+  if(reqs.length){h+='<h2>Prośby z tabletów ('+reqs.length+')</h2><div class="card">';
+    reqs.forEach(function(r){var p=P(r.pid);h+='<div class="row"><span class="pill" style="background:#FFF6E8;color:#7A3E04">'+NEEDS[r.type]+'</span><div style="flex:1"><b>Sala '+p.room+'</b><div class="note">'+p.name+' · '+fmt(r.at)+(r.via==='glos'?' · głosem':'')+(r.status==='ack'?' · idziesz':'')+'</div></div>'+
+      (r.status==='new'?'<button class="btn" style="min-height:44px" data-a="ack" data-id="'+r.id+'">Idę</button>':'<button class="btn ok" style="min-height:44px" data-a="done" data-id="'+r.id+'">Zrobione</button>')+'</div>';});
+    h+='</div>';}
+  h+='<h2>Od najdłużej w łóżku</h2><div class="card">';
+  list.forEach(function(p){var rq=openReq(p.id).length;h+='<button class="row" data-a="open" data-id="'+p.id+'">'+lvl(p.jh)+'<div style="flex:1"><b>Sala '+p.room+'</b> · '+p.name+'<div class="note">'+(p.order?p.order:JH[p.jh])+(rq?' · <b style="color:var(--org)">prośba</b>':'')+'</div></div><b style="color:'+hCol(p)+';font-size:17px">'+(p.order?'—':hTxt(p))+'</b></button>';});
+  h+='</div><p class="note">Godziny w łóżku liczą się same z wpisów w rundzie. Próg alertu: '+THRESH+' h (ustala oddział).</p></div>';
+  return h;
+}
+function vPatient(p){
+  var sel=ui.sel||p.jh;
+  var h=bar('Telefon pielęgniarki')+'<div class="phone"><button class="btn sec" style="min-height:44px" data-a="back">‹ Moi pacjenci</button><h1 style="margin-top:12px">'+p.name+', '+p.age+'</h1><div class="sub">Sala '+p.room+' · w łóżku: <b style="color:'+hCol(p)+'">'+(p.order?'—':hTxt(p))+'</b> · przy przyjęciu JH-HLM '+p.adm+'</div>';
+  if(p.order)h+='<div class="info" style="margin-top:12px">'+p.order[0].toUpperCase()+p.order.slice(1)+' – zegar łóżka nie daje alertu.</div>';
+  h+='<h2>Poziom ruchu dziś · JH-HLM</h2><div class="grid8">';
+  for(var j=1;j<=8;j++){var c=LV[GROUP(j)];h+='<button class="jh'+(j===sel?' on':'')+'" style="border-color:'+(j===sel?'#13294B':c[0])+'" data-a="sel" data-v="'+j+'">'+j+'<small>'+JH[j]+'</small></button>';}
+  h+='</div><p class="note">Od poziomu 3 (siedzi na brzegu łóżka) zapis zeruje zegar łóżka.</p>'+
+  '<button class="btn" style="width:100%;margin-top:8px"'+(p.order&&sel>2?' disabled':'')+' data-a="saveLvl" data-id="'+p.id+'">Zapisz ocenę: '+sel+' · '+JH[sel]+'</button>';
+  h+='<h2>Picie</h2><div class="card"><div class="row"><div style="flex:1"><b>'+p.drinks+' z '+p.goal+' szklanek</b><div class="note">ok. '+(p.drinks*250)+' ml · także z tabletu</div></div><button class="btn sec" style="min-height:44px" data-a="drink" data-id="'+p.id+'">+1 szklanka</button></div></div>';
+  var lg=S.log.filter(function(l){return l.pid===p.id;}).slice(0,5);
+  if(lg.length){h+='<h2>Ostatnie wpisy</h2><div class="card">';lg.forEach(function(l){h+='<div class="row" style="min-height:44px"><b style="width:50px">'+fmt(l.at)+'</b><span>'+esc(l.text)+'</span></div>';});h+='</div>';}
+  return h+'</div>';
+}
+
+/* ---------- TABLICA ---------- */
+function vBoard(){
+  var hotN=S.patients.filter(hot).length, reqs=openReq();
+  var avg=S.patients.filter(function(p){return !p.order;}).reduce(function(a,p,i,arr){return a+hrs(p)/arr.length;},0);
+  var h='<div class="board">'+(embed?'':'<div style="margin:-18px -18px 14px">'+bar('Tablica w dyżurce')+'</div>')+
+  '<div class="bhead"><div><div style="font-size:13px;color:#9DB8E8;letter-spacing:.06em">TABLICA SENIORA · INTERNA</div><div style="font-size:24px;font-weight:700">Godziny w łóżku</div></div><div style="font-size:40px;font-weight:700">'+fmt(nowM())+'</div></div>'+
+  '<div class="kpis" style="margin-bottom:14px"><div class="kpi"><b style="color:'+(hotN?'#FF8A80':'#7EE2A8')+'">'+hotN+'</b><span>ponad '+THRESH+' h w łóżku</span></div><div class="kpi"><b style="color:'+(reqs.length?'#FDB022':'#7EE2A8')+'">'+reqs.length+'</b><span>prośby z tabletów</span></div><div class="kpi"><b>'+avg.toFixed(1).replace('.',',')+' h</b><span>średnio w łóżku teraz</span></div></div><div class="tiles">';
+  S.patients.forEach(function(p){var rq=openReq(p.id);h+='<div class="tile'+(hot(p)?' hot':'')+'">'+(rq.length?'<span class="req">'+NEEDS[rq[0].type]+'</span>':'')+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:18px">'+p.room+'</b>'+(rq.length?'':lvl(p.jh,30))+'</div>'+
+    '<div class="h" style="color:'+(p.order?'#9DB8E8':hot(p)?'#FF8A80':hrs(p)>=8?'#FDB022':'#fff')+'">'+(p.order?'—':hTxt(p).replace(' h','<small>h</small>').replace(' min','<small>min</small>'))+'</div>'+
+    '<div style="font-size:13px;color:#9DB8E8;margin-top:6px">'+(p.order?'leżenie zlecone':JH[p.jh])+'</div></div>';});
+  return h+'</div><p style="font-size:12px;color:#7D8FAD;margin-top:14px">Bez nazwisk – sala i łóżko. Szczegóły na telefonie po zalogowaniu.</p></div>';
+}
+
+/* ---------- TABLET SENIORA ---------- */
+function vTablet(){
+  var p=P('p3'), mine=S.requests.filter(function(r){return r.pid==='p3';}).slice(-1)[0];
+  var g='';for(var i=0;i<p.goal;i++)g+='<span class="glass'+(i<p.drinks?' f':'')+'"></span>';
+  var st='';
+  if(mine&&mine.status!=='done'&&nowM()-mine.at<120)st='<div class="'+(mine.status==='ack'?'good':'info')+'" style="font-size:22px;padding:16px">'+(mine.status==='ack'?'<b>Pielęgniarka Anna już idzie.</b>':'<b>Wysłano: '+NEEDS[mine.type]+'.</b> Pielęgniarka Anna wie.')+'</div>';
+  else if(mine&&mine.status==='done'&&nowM()-mine.at<60)st='<div class="good" style="font-size:22px;padding:16px"><b>Załatwione.</b></div>';
+  var h=(embed?'':bar('Tablet seniora'))+'<div class="tab"><div style="display:flex;flex-direction:column;gap:16px">'+
+  '<div><div class="big">'+fmt(nowM())+'</div><div style="font-size:28px;font-weight:600;margin-top:6px">Sobota, 21 listopada</div><div style="font-size:20px;color:var(--mut)">Jesteś w szpitalu, na oddziale wewnętrznym.</div></div>'+
+  '<div class="card" style="padding:18px;font-size:22px">Dziś opiekuje się Tobą<br><b style="font-size:28px">pielęgniarka Anna</b></div>'+
+  '<div class="card" style="padding:18px"><div style="font-size:20px;color:var(--mut)">Picie dziś</div><div style="font-size:28px;font-weight:700;margin:4px 0 10px">'+p.drinks+' z '+p.goal+' szklanek</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+g+'</div><button class="tbtn" style="background:var(--grn);color:#fff;margin-top:14px" data-a="tdrink">Wypiłam szklankę</button></div>'+
+  '<button class="tbtn" style="background:#fff;border:3px solid var(--navy);color:var(--navy)" data-a="read">Przeczytaj na głos</button></div>'+
+  '<div style="display:flex;flex-direction:column;gap:16px"><div style="background:var(--navy);color:#fff;border-radius:14px;padding:22px"><div style="font-size:20px;color:#9DB8E8">Mój cel na dziś</div><div style="font-size:32px;font-weight:700">Do końca korytarza</div></div>'+st+
+  '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px">Potrzebuję</b><button class="btn" style="border-radius:30px;font-size:22px;min-height:60px;padding:0 24px" data-a="speak"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Powiedz</button></div>'+
+  '<div class="need">'+Object.keys(NEEDS).map(function(k){return '<button data-a="need" data-v="'+k+'"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#13294B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO[k]+'</svg>'+NEEDS[k]+'</button>';}).join('')+'</div></div></div>';
+  if(ui.listen)h+=modalVoice();
+  return h;
+}
+function modalVoice(){
+  var r=ui.parsed, h='<div class="modal"><div class="mbox">';
+  if(ui.heard)h+='<div style="font-size:20px;color:var(--mut)">Usłyszałam:</div><div style="font-size:40px;font-weight:700;margin:4px 0 16px">„'+esc(ui.heard)+'”</div>';
+  if(r&&r!=='czas'){h+='<div style="font-size:28px;font-weight:600">Wysłać do pielęgniarki Anny: <b>'+NEEDS[r]+'</b>?</div><div style="display:flex;gap:14px;margin-top:18px"><button class="tbtn" style="background:#fff;border:3px solid var(--navy);color:var(--navy)" data-a="vno">Nie</button><button class="tbtn" style="background:var(--grn);color:#fff" data-a="vyes">Tak, wyślij</button></div>';}
+  else{
+    if(ui.heard&&r!=='czas')h+='<div class="info" style="font-size:20px">Nie zrozumiałam. Powiedz jeszcze raz albo dotknij obrazka.</div>';
+    if(r==='czas')h+='<div class="good" style="font-size:26px">Jest godzina '+fmt(nowM())+'.</div>';
+    h+='<div style="font-size:24px;font-weight:600;margin:16px 0 10px">'+(ui.rec?'Słucham… mów teraz':'Napisz, co chcesz powiedzieć')+'</div>'+
+    '<input type="text" id="vtxt" placeholder="np. chce mi się pić" autocomplete="off"><div style="display:flex;gap:14px;margin-top:14px"><button class="tbtn" style="background:#fff;border:3px solid var(--navy);color:var(--navy)" data-a="vno">Zamknij</button><button class="tbtn" style="background:var(--navy);color:#fff" data-a="vsend">Dalej</button></div>';
+  }
+  h+='<p class="note" style="margin-top:16px">Możesz powiedzieć: „chce mi się pić”, „toaleta”, „boli mnie”, „zawołaj pielęgniarkę”, „która godzina”. Zawsze pytam przed wysłaniem. Nie zastępuje dzwonka przy łóżku. W demo mowę rozpoznaje przeglądarka (Chrome robi to przez serwery Google) – nie mów danych osobowych.</p></div></div>';
+  return h;
+}
+function parse(t){t=t.toLowerCase();
+  if(/godzin|czas/.test(t))return 'czas';
+  if(/pi[ćc]|wod|herbat|napi|sok|pragn/.test(t))return 'pic';
+  if(/toalet|łazienk|lazienk|siku|kaczk|basen|wc/.test(t))return 'toaleta';
+  if(/boli|ból|bol/.test(t))return 'boli';
+  if(/pielęgniark|pielegniark|siostr|pomoc|zawołaj|zawolaj/.test(t))return 'piel';
+  return null;}
+function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var recog=null;
+function startRec(){
+  var R=window.SpeechRecognition||window.webkitSpeechRecognition; ui.rec=false;
+  if(!R)return;
+  try{recog=new R();recog.lang='pl-PL';recog.interimResults=false;recog.maxAlternatives=1;
+    recog.onresult=function(e){var t=e.results[0][0].transcript;ui.heard=t;ui.parsed=parse(t);ui.rec=false;if(ui.parsed==='czas')say('Jest godzina '+fmt(nowM()));render(true);};
+    recog.onend=function(){if(ui.rec){ui.rec=false;render(true);}};
+    recog.onerror=function(){ui.rec=false;render(true);};
+    recog.start();ui.rec=true;}catch(e){ui.rec=false;}
+}
+function sendNeed(k,via){mut(function(){S.requests.push({id:'r'+Date.now(),pid:'p3',type:k,at:nowM(),status:'new',via:via||'tablet'});addLog('p3','req','Prośba z tabletu: '+NEEDS[k]);});say('Wysłano. Pielęgniarka Anna wie.');}
+
+/* ---------- RODZINA ---------- */
+function vFamily(){
+  var p=P('p3'), today=S.log.filter(function(l){return l.pid==='p3';});
+  var ups=today.filter(function(l){return l.kind==='up';}), reqs=S.requests.filter(function(r){return r.pid==='p3';});
+  var done=reqs.filter(function(r){return r.status==='done';}).length;
+  var ruch=ups.length?ups[0].text+'. Wstawała dziś '+ups.length+' '+(ups.length===1?'raz':'razy')+'.':'Dziś jeszcze nie wstawała.';
+  var lines=[['Ruch',ruch],['Picie','Wypiła '+p.drinks+' z '+p.goal+' szklanek (ok. '+(p.drinks*250)+' ml).'],
+    ['Prośby z tabletu',reqs.length?(reqs.length+' – załatwione: '+done+'.'):'Nie było potrzeby.'],['Teraz','W łóżku od '+hTxt(p)+'. Poziom ruchu: '+JH[p.jh]+'.'],['Jutro','Cel: do końca korytarza, potem schody z fizjoterapeutą.']];
+  var h=bar('Rodzina')+'<div class="phone"><div class="sub">Tablica Seniora · rodzina</div><h1>Dziś u mamy</h1><div class="sub">Irena P. · stan na '+fmt(nowM())+' · pełna wiadomość codziennie o 18:00</div><div class="card" style="margin-top:14px">';
+  lines.forEach(function(l){h+='<div class="row" style="align-items:flex-start;min-height:0"><div><div class="note" style="font-weight:600">'+l[0]+'</div><div style="font-size:16px;margin-top:2px">'+esc(l[1])+'</div></div></div>';});
+  h+='</div><p class="note" style="margin-top:12px">Ułożone samo z wpisów pielęgniarki i tabletu – nikt tego nie przepisuje. Pielęgniarka mówi o opiece, lekarz o rozpoznaniu.</p></div>';
+  return h;
+}
+
+/* ---------- WSZYSTKO ---------- */
+function vAll(){
+  return bar('Wszystko na jednym ekranie')+'<div class="all"><iframe src="?embed#pielegniarka" style="height:780px;grid-row:span 2" title="Telefon pielęgniarki"></iframe><iframe src="?embed#tablica" style="height:430px" title="Tablica"></iframe><div style="display:grid;grid-template-columns:1.6fr 1fr;gap:12px"><iframe src="?embed#tablet" style="height:560px" title="Tablet seniora"></iframe><iframe src="?embed#rodzina" style="height:560px" title="Rodzina"></iframe></div></div>'+
+  '<p class="note" style="padding:0 14px 20px">Spróbuj: na tablecie seniora dotknij „Pić” – prośba pojawi się u pielęgniarki i na tablicy. U pielęgniarki otwórz Salę 1 · 1, wybierz poziom 4 i zapisz – zegar łóżka się wyzeruje.</p>';
+}
+
+var last='';
+function render(force){
+  if(ui.typing&&!force)return;
+  var h;
+  if(view==='pielegniarka')h=vNurse();else if(view==='tablica')h=vBoard();else if(view==='tablet')h=vTablet();else if(view==='rodzina')h=vFamily();else if(view==='wszystko')h=vAll();else h=vStart();
+  if(h===last&&!force)return; last=h;
+  var app=document.getElementById('app');
+  if(view==='wszystko'&&app.querySelector('.all'))return; // nie przeładowuj ramek
+  app.innerHTML=h;
+  var inp=document.getElementById('vtxt');if(inp){inp.addEventListener('focus',function(){ui.typing=true;});inp.addEventListener('blur',function(){ui.typing=false;});inp.addEventListener('keydown',function(e){if(e.key==='Enter')act('vsend');});}
+}
+function act(a,el){
+  var id=el&&el.getAttribute('data-id'), v=el&&el.getAttribute('data-v');
+  switch(a){
+  case 'plus1':mut(function(){S.t0demo+=60;});break;
+  case 'speed':mut(function(){var n=nowM();S.t0demo=n;S.t0real=Date.now();S.speed=S.speed===1?10:S.speed===10?0:1;});break;
+  case 'reset':if(confirm('Zacząć demo od nowa? Wszystkie zmiany w demo znikną.')){S=seed();save(S);ui.pid=null;render(true);}break;
+  case 'open':ui.pid=id;ui.sel=null;render(true);scrollTo(0,0);break;
+  case 'back':ui.pid=null;render(true);break;
+  case 'sel':ui.sel=+v;render(true);break;
+  case 'saveLvl':mut(function(){var p=P(id),j=ui.sel||p.jh;p.jh=j;if(j>p.best)p.best=j;if(j>=3&&!p.order){p.lastUp=nowM();addLog(p.id,'up','Ocena JH-HLM '+j+': '+JH[j]);}else addLog(p.id,'lvl','Ocena JH-HLM '+j+': '+JH[j]);});ui.sel=null;ui.pid=null;render(true);break;
+  case 'drink':mut(function(){var p=P(id);if(p.drinks<20)p.drinks++;addLog(p.id,'drink','Szklanka wody');});break;
+  case 'ack':mut(function(){S.requests.forEach(function(r){if(r.id===id)r.status='ack';});});break;
+  case 'done':mut(function(){S.requests.forEach(function(r){if(r.id===id){r.status='done';addLog(r.pid,'req','Załatwione: '+NEEDS[r.type]);}});});break;
+  case 'tdrink':mut(function(){var p=P('p3');if(p.drinks<20)p.drinks++;addLog('p3','drink','Wypiła szklankę (tablet)');});say('Brawo. Zapisane.');break;
+  case 'need':sendNeed(v,'tablet');break;
+  case 'read':var p=P('p3');say('Jest godzina '+fmt(nowM())+'. Dziś opiekuje się Tobą pielęgniarka Anna. Wypiłaś '+p.drinks+' z '+p.goal+' szklanek. Twój cel na dziś: do końca korytarza.');break;
+  case 'speak':ui.listen=true;ui.heard='';ui.parsed=null;startRec();render(true);break;
+  case 'vsend':var inp=document.getElementById('vtxt');var t=inp?inp.value.trim():'';if(t){ui.heard=t;ui.parsed=parse(t);if(ui.parsed==='czas')say('Jest godzina '+fmt(nowM()));}ui.typing=false;render(true);break;
+  case 'vyes':var k=ui.parsed;ui.listen=false;ui.heard='';ui.parsed=null;sendNeed(k,'glos');break;
+  case 'vno':try{recog&&recog.abort();}catch(e){}ui.listen=false;ui.rec=false;ui.heard='';ui.parsed=null;ui.typing=false;render(true);break;
+  }
+}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();act(el.getAttribute('data-a'),el);});
+addEventListener('storage',function(e){if(e.key===KEY){S=load();render();}});
+addEventListener('hashchange',function(){ui.pid=null;ui.listen=false;route();});
+setInterval(function(){S=load();render();},1000);
+route();
+})();
+</script>
+</body>
+</html>
